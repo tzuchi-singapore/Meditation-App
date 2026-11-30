@@ -1,2 +1,237 @@
-# Meditation-App
-A meditation app that you can track and have different modes
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tzu Chi Calm Breath</title>
+<meta name="description" content="Tzu Chi Calm Breath 静心呼吸: guided breathing with a real voice in English and Mandarin, meditation music, nature sounds, a quiet timer and a Calm Pulse heart-rate check.">
+<meta name="theme-color" content="#06121F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calm Breath">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Tzu Chi Calm Breath · 静心呼吸">
+<meta property="og:description" content="Breathe, listen and find your calm. A bilingual meditation app by Tzu Chi Foundation Singapore.">
+<meta property="og:image" content="assets/img/scene-dawn-sm.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/img/scene-dawn.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261130">
+</head>
+<body>
+
+<!-- living scene behind everything -->
+<div class="scene" id="scene" aria-hidden="true"><img id="sceneImg" alt=""><video id="sceneVid" muted loop playsinline preload="none"></video></div>
+
+<div class="app">
+  <header class="topbar" id="topbar">
+    <img src="assets/img/logo-white.png" alt="Tzu Chi Foundation">
+    <div class="brand"><b data-i="appName"></b><span data-i="org"></span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" data-lang="en">EN</button><button id="lang-zh" data-lang="zh">中文</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section data-tab="today">
+      <div class="hello">
+        <p class="date" id="dateLine"></p>
+        <h1 class="display" id="greet"></h1>
+        <p class="lede" data-i="greetLine"></p>
+        <div class="scene-row">
+          <button class="chip" id="sceneSound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span id="sceneSoundTx"></span></button>
+          <div class="dots" id="sceneDots" role="group" aria-label="Scene"></div>
+        </div>
+        <p class="note" style="margin-top:-2px"><span id="sceneName"></span></p>
+      </div>
+
+      <article class="feature glass" id="feature">
+        <div class="cover"><img id="featImg" alt=""></div>
+        <p class="eyebrow" data-i="todayLbl"></p>
+        <h3 id="featTitle"></h3>
+        <div class="meta" id="featMeta"></div>
+        <p id="featWhy"></p>
+        <button class="btn btn-gold btn-block" id="featGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span data-i="begin"></span></button>
+      </article>
+
+      <div class="quick">
+        <button class="qtile" id="qSit"><img src="assets/img/timer-sitting.webp" alt=""><b data-i="qSit"></b><span id="qSitSub"></span></button>
+        <button class="qtile" id="qSleep"><img src="assets/img/music-lake.webp" alt=""><b data-i="qSleep"></b><span id="qSleepSub"></span></button>
+        <button class="qtile" id="qPulse"><img src="assets/img/breath-balance.webp" alt=""><b data-i="qPulse"></b><span>Calm Pulse</span></button>
+      </div>
+
+      <div class="sec-h"><h3 data-i="railMusic"></h3></div>
+      <div class="rail" id="railMusic"></div>
+      <div class="sec-h"><h3 data-i="railNature"></h3></div>
+      <div class="rail" id="railNature"></div>
+
+      <figure class="thought glass" id="thought" style="margin:0"></figure>
+      <p class="foot" data-i="foot"></p>
+    </section>
+
+    <!-- BREATHE -->
+    <section data-tab="breathe" hidden>
+      <div><h2 data-i="breatheTitle"></h2><p class="lede" data-i="breatheLine"></p></div>
+      <div class="pgrid" id="patterns"></div>
+      <div class="about glass" id="about" aria-live="polite"></div>
+      <p class="label" data-i="howLong"></p>
+      <div class="seg" id="mins"></div>
+      <p class="label" data-i="bgLbl"></p>
+      <div class="bgpick" id="bgpick"></div>
+      <div class="toggles glass">
+        <div class="tg"><div class="t"><span data-i="voice"></span><small data-i="voiceHint"></small></div><button class="sw" id="sw-voice" role="switch" aria-checked="true" aria-label="Voice"></button></div>
+        <div class="tg"><div class="t"><span data-i="chime"></span><small data-i="chimeHint"></small></div><button class="sw" id="sw-chime" role="switch" aria-checked="true" aria-label="Chime"></button></div>
+        <div class="tg"><div class="t"><span data-i="cpAskT"></span><small data-i="cpAskH"></small></div><button class="sw" id="sw-cp" role="switch" aria-checked="true" aria-label="Calm Pulse check"></button></div>
+      </div>
+      <button class="btn btn-gold btn-block" id="begin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span data-i="begin"></span></button>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span data-i="safety"></span></p>
+
+      <article class="sit glass" id="sitCard">
+        <div class="ph"><img src="assets/img/timer-sitting.webp" alt=""><h3 data-i="timerTitle"></h3></div>
+        <div class="bd">
+          <p data-i="timerLine"></p>
+          <div class="seg" id="tmins"></div>
+          <div class="tg" style="padding:0;min-height:56px"><div class="t"><span data-i="interval"></span><small data-i="intervalHint"></small></div><button class="sw" id="sw-int" role="switch" aria-checked="false" aria-label="Interval bell"></button></div>
+          <button class="btn btn-glass btn-block" id="tstart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18h14M7 18c0-5.5 2.2-9 5-9s5 3.5 5 9M12 9V6"/></svg><span data-i="sitBtn"></span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- LISTEN -->
+    <section data-tab="listen" hidden>
+      <div><h2 data-i="listenTitle"></h2><p class="lede" data-i="listenLine"></p></div>
+      <div class="tabsw" role="tablist">
+        <button role="tab" id="segMusic" aria-selected="true" data-i="segMusic"></button>
+        <button role="tab" id="segNature" aria-selected="false" data-i="segNature"></button>
+      </div>
+      <div class="mlist" id="musicList"></div>
+      <div class="ngrid" id="natureGrid" hidden></div>
+    </section>
+
+    <!-- CALM PULSE -->
+    <section data-tab="pulse" hidden>
+      <div><h2 data-i="cpTitle"></h2><p class="lede" data-i="cpLine"></p></div>
+      <div class="cp-compare" id="cpCompare"></div>
+      <div class="cp-acts">
+        <button class="btn btn-gold btn-block" id="cpBefore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span data-i="cpMeasureBefore"></span></button>
+        <button class="btn btn-glass btn-block" id="cpAfter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span data-i="cpMeasureAfter"></span></button>
+        <button class="linkbtn" id="cpDemo" data-i="cpDemoBtn"></button>
+      </div>
+      <div id="cpHistWrap" hidden><p class="label" data-i="cpRecent" style="margin-bottom:10px"></p><div class="cp-hist glass" id="cpHist"></div></div>
+      <div class="safe" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>
+        <div><h3 data-i="sfT"></h3><p data-i="sfP1"></p><p data-i="sfP2"></p><ul><li data-i="sfL1"></li><li data-i="sfL2"></li><li data-i="sfL3"></li></ul><p class="sos" data-i="sfSOS"></p><p data-i="sfStop"></p></div>
+      </div>
+      <h3 data-i="hwT"></h3>
+      <details class="hw" open><summary data-i="hw1T"></summary><p data-i="cpHow1"></p><p data-i="hw1P"></p></details>
+      <details class="hw"><summary data-i="hw2T"></summary><p data-i="hw2P"></p>
+        <figure class="beats">
+          <figcaption data-i="hw2Relax"></figcaption>
+          <svg viewBox="0 0 340 64" aria-hidden="true"><path class="bl" d="M6 46H334"/><path class="pk" d="M22 46l6-34 6 34M100 46l6-34 6 34M188 46l6-34 6 34M268 46l6-34 6 34"/><text x="64" y="62">0.82 s</text><text x="150" y="62">0.88 s</text><text x="234" y="62">0.85 s</text></svg>
+          <figcaption data-i="hw2Tense"></figcaption>
+          <svg viewBox="0 0 340 64" aria-hidden="true"><path class="bl" d="M6 46H334"/><path class="pk t" d="M22 46l6-34 6 34M104 46l6-34 6 34M186 46l6-34 6 34M268 46l6-34 6 34"/><text x="66" y="62">0.80 s</text><text x="148" y="62">0.80 s</text><text x="230" y="62">0.80 s</text></svg>
+        </figure></details>
+      <details class="hw"><summary data-i="hw3T"></summary><p data-i="hw3P1"></p><p data-i="hw3P2"></p><p data-i="hw3P3"></p></details>
+      <details class="hw"><summary data-i="hw4T"></summary><p data-i="hw4P"></p>
+        <div class="scale"><div class="bar"><i class="z0"></i><i class="z1"></i><i class="z2"></i><i class="z3"></i></div>
+          <div class="ticks"><span>0</span><span>40</span><span>55</span><span>70</span><span>100</span></div>
+          <ul class="lv"><li><b class="z3"></b><span data-lv="0"></span> 70–100</li><li><b class="z2"></b><span data-lv="1"></span> 55–69</li><li><b class="z1"></b><span data-lv="2"></span> 40–54</li><li><b class="z0"></b><span data-lv="3"></span> 0–39</li></ul></div>
+        <table class="hrvt"><thead><tr><th data-i="hw4Hrv"></th><th data-i="hw4Sc"></th></tr></thead><tbody><tr><td>10 ms</td><td>46</td></tr><tr><td>20 ms</td><td>60</td></tr><tr><td>40 ms</td><td>74</td></tr><tr><td>60 ms</td><td>82</td></tr></tbody></table>
+        <p data-i="hw4P2"></p></details>
+      <details class="hw"><summary data-i="hw5T"></summary><p data-i="cpHow3"></p><ul><li data-i="hw5L1"></li><li data-i="hw5L2"></li><li data-i="hw5L3"></li><li data-i="hw5L4"></li><li data-i="hw5L5"></li></ul></details>
+      <details class="hw"><summary data-i="hw6T"></summary><ul><li data-i="cpHow4"></li><li data-i="hw6L1"></li><li data-i="hw6L2"></li><li data-i="hw6L3"></li></ul></details>
+      <p class="disc" data-i="cpDisc"></p>
+    </section>
+  </main>
+</div>
+
+<!-- mini player -->
+<div class="mini" id="mini" hidden>
+  <div class="art" id="miniArt"></div>
+  <button class="tx" id="miniOpen"><b id="miniTitle"></b><span id="miniSub"></span></button>
+  <button class="ib" id="miniStop" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+</div>
+
+<!-- player sheet -->
+<div class="sheet-bg" id="psheet" hidden>
+  <div class="psheet" role="dialog" aria-modal="true" aria-labelledby="psT">
+    <div class="grab"></div>
+    <p class="eyebrow" id="psT" data-i="nowPlaying"></p>
+    <div class="pcovers" id="psCovers"></div>
+    <div class="vol" id="volMusicRow"><label for="volMusic" data-i="musicVol"></label><input id="volMusic" type="range" min="0" max="100" value="70"></div>
+    <div class="vol" id="volNatureRow"><label for="volNature" data-i="natureVol"></label><input id="volNature" type="range" min="0" max="100" value="70"></div>
+    <p class="label" data-i="sleepT" style="margin-bottom:-6px"></p>
+    <div class="seg" id="sleepSeg"></div>
+    <p class="note" id="sleepNote" hidden></p>
+    <button class="btn btn-glass btn-block" id="stopAll" data-i="stopAll"></button>
+    <button class="linkbtn" id="psClose" data-i="close2"></button>
+  </div>
+</div>
+
+<!-- tab bar -->
+<nav class="tabs"><div role="tablist">
+  <button role="tab" data-go="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19c-4 0-7-2.5-8-6 2.5-.3 5 .7 6.5 2.5M12 19c4 0 7-2.5 8-6-2.5-.3-5 .7-6.5 2.5M12 19c-2-2-2.8-5.5 0-10 2.8 4.5 2 8 0 10z"/></svg><span data-i="tToday"></span></button>
+  <button role="tab" data-go="breathe" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span data-i="tBreathe"></span></button>
+  <button role="tab" data-go="listen" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span data-i="tListen"></span></button>
+  <button role="tab" data-go="pulse" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2l1.2-2.2 1.8 4 1.3-1.8h2.7"/></svg><span data-i="tPulse"></span></button>
+</div></nav>
+
+<!-- breathing / sitting session -->
+<div class="session" id="session" hidden>
+  <div class="bgv"><img src="assets/img/scene-night.webp" alt=""><video id="sessVid" muted loop playsinline preload="none" poster="assets/img/scene-night.webp"></video></div>
+  <div class="top"><img src="assets/img/logo-white.png" alt=""><span class="now" id="sessNow" hidden></span><span id="left"></span></div>
+  <div class="stage" id="stage">
+    <div class="ring"></div><div class="orb" id="orb"></div><canvas id="orbGL" aria-hidden="true"></canvas>
+    <div class="phase" id="phase"><b id="phaseName"></b><span id="phaseCount"></span></div>
+  </div>
+  <p class="sub" id="subline"></p>
+  <div class="ctrls" id="ctrls">
+    <button id="pause"></button>
+    <button id="finish"><span data-i="finish"></span><small data-i="finishSub"></small></button>
+  </div>
+</div>
+
+<!-- Calm Pulse offer -->
+<div class="offer" id="offer" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="offerT">
+    <h3 id="offerT" data-i="offerT"></h3>
+    <p data-i="offerP"></p>
+    <button class="btn btn-gold btn-block" id="offerMeasure" data-i="offerMeasure"></button>
+    <button class="btn btn-glass btn-block" id="offerSkip" data-i="offerSkip"></button>
+  </div>
+</div>
+
+<!-- Calm Pulse measurement -->
+<div class="pulse" id="pulse" hidden>
+  <div class="pl-wrap">
+    <div class="pl-top"><b id="plTitle"></b><button class="pl-x" id="plCancel"></button></div>
+    <div id="plIntro" class="pl-wrap" style="min-height:0">
+      <svg class="pl-fig" viewBox="0 0 160 160" aria-hidden="true"><rect x="38" y="14" width="84" height="132" rx="16" fill="none" stroke="#8FD8F5" stroke-width="4"/><circle cx="62" cy="40" r="9" fill="none" stroke="#8FD8F5" stroke-width="3"/><circle cx="84" cy="40" r="4" fill="#F1D49A"/><path d="M48 92c6-30 16-50 26-50s14 10 14 22v34" fill="#E7B49A" stroke="#C98B70" stroke-width="3"/><ellipse cx="68" cy="42" rx="17" ry="13" fill="#E7B49A" stroke="#C98B70" stroke-width="3"/></svg>
+      <ol class="pl-steps"><li data-i="plStep1"></li><li data-i="plStep2"></li><li data-i="plStep3"></li></ol>
+      <p class="pl-safe" data-i="plSafe"></p>
+      <p class="pl-err" id="plErr" hidden></p>
+      <button class="pl-btn" id="plStart" data-i="plStart"></button>
+      <button class="pl-btn2" id="plDemo" data-i="cpDemoBtn"></button>
+    </div>
+    <div id="plMeasure" class="pl-wrap" style="min-height:0" hidden>
+      <div class="pl-row"><div class="pl-cam" id="plCam"><video id="plVideo" playsinline muted autoplay></video><div class="fake" id="plFake" hidden></div></div><p id="plStatus" aria-live="polite"></p></div>
+      <div class="pl-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(234,244,250,.15)" stroke-width="7"/><circle id="plArc" cx="60" cy="60" r="52" fill="none" stroke="#E3BE73" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="pl-read"><b id="plSec">60</b><span data-i="secLeft"></span></div></div>
+      <div class="pl-hr"><span data-i="hrNow"></span><b id="plHr">–</b><span>bpm</span></div>
+      <canvas id="plWave" width="800" height="200"></canvas>
+      <p class="pl-tip" id="plTip" hidden></p>
+    </div>
+    <div id="plResult" class="pl-res" hidden></div>
+  </div>
+</div>
+
+<script src="js/strings.js?v=20261130"></script>
+<script src="js/orb.js?v=20261130"></script>
+<script src="js/app.js?v=20261130"></script>
+</body>
+</html>
