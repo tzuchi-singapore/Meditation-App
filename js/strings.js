@@ -234,3 +234,6 @@ Object.assign(T.zh,{
   sitBtn:"开始静坐",foot:"新加坡慈济基金会",
   playA:"播放",pauseA:"暂停",nowSession:"背景"
 });
+
+Object.assign(T.en,{fullView:'Full screen',tapHint:'Tap the screen to show or hide the buttons'});
+Object.assign(T.zh,{fullView:'全屏观赏',tapHint:'轻触屏幕，显示或隐藏按钮'});

@@ -112,13 +112,76 @@ function renderPlayer(){
     $('miniArt').innerHTML=ids.map(id=>`<img src="${IMGOF(id)}" alt="">`).join('');
     $('miniTitle').textContent=ids.map(id=>nameOf(id)[0]).join(' + ');
     $('miniSub').textContent=sleepEnd?fmt(L().endsIn,{t:mmss((sleepEnd-Date.now())/1000)}):L().nowPlaying;
-    $('psCovers').innerHTML=ids.map(id=>`<figure><img src="${IMGOF(id)}" alt=""><b>${nameOf(id)[0]}</b><span>${nameOf(id)[1]}</span></figure>`).join('');
-  }
+    const ck=ids.join('|')+lang; if($('psCovers').dataset.k!==ck){ $('psCovers').dataset.k=ck;
+      $('psCovers').innerHTML=ids.map(id=>LIVE[id]&&!reduceMotion
+        ?`<figure class="live"><div class="lv"><img src="assets/img/aurora-poster.webp" alt=""><video src="${LIVE[id]}" muted loop playsinline preload="auto"></video><canvas></canvas><button class="lvzoom" data-aurora="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>${L().fullView}</button></div><b>${nameOf(id)[0]}</b><span>${nameOf(id)[1]}</span></figure>`
+        :`<figure><img src="${IMGOF(id)}" alt=""><b>${nameOf(id)[0]}</b><span>${nameOf(id)[1]}</span></figure>`).join(''); }
+  } else $('psCovers').dataset.k='';
+  syncLive();
   $('volMusicRow').hidden=!(CH.music&&CH.music.id); $('volNatureRow').hidden=!(CH.nature&&CH.nature.id);
   $('volMusic').value=volM; $('volNature').value=volN;
   const opts=[0,15,30,60]; $('sleepSeg').innerHTML=opts.map(m=>`<button data-sleep="${m}" aria-pressed="${(m===0&&!sleepEnd)||m===sleepMins&&!!sleepEnd}">${m?fmt(L().minsN,{n:m}):L().off}</button>`).join('');
   $('sleepNote').hidden=!sleepEnd; if(sleepEnd)$('sleepNote').textContent=fmt(L().endsIn,{t:mmss((sleepEnd-Date.now())/1000)});
   if(!$('session').hidden){ const bg=sess.bgId&&CH[chOf(sess.bgId)]&&CH[chOf(sess.bgId)].id===sess.bgId; $('sessNow').hidden=!bg; if(bg)$('sessNow').innerHTML=EQ+' '+nameOf(sess.bgId)[0] }
+}
+
+
+/* ---------- living covers: moving aurora + shooting stars ---------- */
+const LIVE={'music-lake':'assets/video/aurora.mp4'};
+const Stars={list:[],raf:0,
+  add(cv,rate){ if(!this.list.some(x=>x.cv===cv)) this.list.push({cv,rate,next:performance.now()+1500+Math.random()*3000,s:[]}); if(!this.raf)this.raf=requestAnimationFrame(t=>this.loop(t)) },
+  remove(cv){ this.list=this.list.filter(x=>x.cv!==cv&&x.cv.isConnected) },
+  loop(t){
+    this.list=this.list.filter(x=>x.cv.isConnected);
+    if(!this.list.length){this.raf=0;return}
+    for(const x of this.list){
+      const cv=x.cv, r=cv.getBoundingClientRect(); if(!r.width)continue;
+      const d=Math.min(devicePixelRatio||1,2), W=Math.round(r.width*d), H=Math.round(r.height*d);
+      if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+      const g=cv.getContext('2d'); g.clearRect(0,0,W,H);
+      if(t>x.next){ // spawn a shooting star somewhere in the upper sky
+        const dir=Math.random()<.5?-1:1, ang=(18+Math.random()*22)*Math.PI/180;
+        x.s.push({x:W*(dir>0?.05+Math.random()*.55:.4+Math.random()*.55),y:H*(.04+Math.random()*.3),vx:Math.cos(ang)*dir,vy:Math.sin(ang),
+          sp:Math.max(W,H)*(.55+Math.random()*.45),len:Math.max(W,H)*(.10+Math.random()*.10),life:.7+Math.random()*.6,t0:t,w:(1+Math.random()*.9)*d});
+        if(Math.random()<.12) x.next=t+350+Math.random()*500; // now and then two close together
+        else x.next=t+x.rate*(.5+Math.random());
+      }
+      x.s=x.s.filter(st=>{
+        const age=(t-st.t0)/1000; if(age>st.life)return false;
+        const k=age/st.life, a=k<.15?k/.15:k>.6?(1-k)/.4:1;
+        const hx=st.x+st.vx*st.sp*age, hy=st.y+st.vy*st.sp*age, L=st.len*Math.min(1,age/.18);
+        const tx=hx-st.vx*L, ty=hy-st.vy*L;
+        const gr=g.createLinearGradient(hx,hy,tx,ty); gr.addColorStop(0,`rgba(255,255,255,${.95*a})`); gr.addColorStop(.25,`rgba(200,235,255,${.45*a})`); gr.addColorStop(1,'rgba(160,220,255,0)');
+        g.strokeStyle=gr; g.lineWidth=st.w; g.lineCap='round'; g.beginPath(); g.moveTo(hx,hy); g.lineTo(tx,ty); g.stroke();
+        const hg=g.createRadialGradient(hx,hy,0,hx,hy,st.w*5); hg.addColorStop(0,`rgba(255,255,255,${a})`); hg.addColorStop(1,'rgba(200,235,255,0)');
+        g.fillStyle=hg; g.beginPath(); g.arc(hx,hy,st.w*5,0,7); g.fill();
+        return true });
+    }
+    this.raf=requestAnimationFrame(t2=>this.loop(t2));
+  }};
+function syncLive(){
+  const open=!$('psheet').hidden;
+  $('psCovers').querySelectorAll('.lv').forEach(lv=>{
+    const v=lv.querySelector('video'), cv=lv.querySelector('canvas');
+    if(open&&$('aurora').hidden){ if(v.paused){const p=v.play(); if(p)p.then(()=>lv.classList.add('on')).catch(()=>{})} Stars.add(cv,9000) }
+    else { v.pause(); Stars.remove(cv) }
+  });
+}
+let auId=null;
+function openAurora(id){
+  auId=id; const a=$('aurora'), v=$('auVid');
+  $('auTitle').textContent=nameOf(id)[0]; $('auSub').textContent=nameOf(id)[1];
+  a.hidden=false; a.classList.remove('bare'); syncLive();
+  if(v.getAttribute('src')!==LIVE[id]){v.src=LIVE[id]; v.poster='assets/img/aurora-poster.webp'}
+  const p=v.play(); if(p)p.catch(()=>{});
+  if(!reduceMotion)Stars.add($('auStars'),5500);
+  wake(true); try{ if(a.requestFullscreen&&!document.fullscreenElement)a.requestFullscreen({navigationUI:'hide'}).catch(()=>{}) }catch(e){}
+  clearTimeout(openAurora.t); openAurora.t=setTimeout(()=>a.classList.add('bare'),4000);
+}
+function closeAurora(){
+  const a=$('aurora'); if(a.hidden)return; a.hidden=true; $('auVid').pause(); Stars.remove($('auStars'));
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(!sess.on&&!timer.on)wake(false); syncLive();
 }
 
 /* ---------- audio core ---------- */
@@ -584,6 +647,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.scene){scene=t.dataset.scene;manualScene=true;applyScene();render();return}
   if(t.dataset.sleep!=null&&t.closest('#sleepSeg')){sleepSet(+t.dataset.sleep);return}
   if(t.dataset.go){goTab(t.dataset.go);return}
+  if(t.dataset.aurora){openAurora(t.dataset.aurora);return}
   switch(t.id){
     case 'featGo':{const r=rec(); pat=r.pat; mins=r.m; LS.set('pat',pat); LS.set('mins',mins); if(r.bg&&bgSel==='none'){bgSel=r.bg;LS.set('bg',bgSel)} render(); withOffer(startBreath); break}
     case 'qSit':withOffer(startTimer);break;
@@ -593,9 +657,10 @@ document.addEventListener('click',e=>{
     case 'segMusic':listenSeg='music';render();break;
     case 'segNature':listenSeg='nature';render();break;
     case 'miniOpen':$('psheet').hidden=false;renderPlayer();break;
-    case 'miniStop':stopAll();break;
-    case 'stopAll':stopAll();$('psheet').hidden=true;break;
-    case 'psClose':$('psheet').hidden=true;break;
+    case 'miniStop':closeAurora();stopAll();break;
+    case 'stopAll':closeAurora();stopAll();$('psheet').hidden=true;syncLive();break;
+    case 'psClose':$('psheet').hidden=true;syncLive();break;
+    case 'auClose':e.stopPropagation();closeAurora();break;
     case 'sw-voice':voiceOn=!voiceOn;LS.set('voice',voiceOn);if(!voiceOn)silence();render();break;
     case 'sw-chime':chimeOn=!chimeOn;LS.set('chime',chimeOn);if(chimeOn)chime(true);render();break;
     case 'sw-int':intOn=!intOn;LS.set('int',intOn);render();break;
@@ -622,7 +687,10 @@ document.addEventListener('click',e=>{
     case 'finish':silence(); sess.mode==='timer'?finishTimer(false):(sess.started?finishBreath(false):(sess.on=false,relevel(),closeOverlay())); break;
   }
 });
-$('psheet').addEventListener('click',e=>{if(e.target.id==='psheet')$('psheet').hidden=true});
+$('psheet').addEventListener('click',e=>{if(e.target.id==='psheet'){$('psheet').hidden=true;syncLive()}});
+$('aurora').addEventListener('click',e=>{ if(e.target.closest('button'))return; const a=$('aurora'); clearTimeout(openAurora.t); a.classList.toggle('bare'); if(!a.classList.contains('bare'))openAurora.t=setTimeout(()=>a.classList.add('bare'),5000) });
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&!$('aurora').hidden)closeAurora() });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')closeAurora() });
 $('volMusic').addEventListener('input',e=>{volM=+e.target.value;LS.set('volM',volM);relevel()});
 $('volNature').addEventListener('input',e=>{volN=+e.target.value;LS.set('volN',volN);relevel()});
 addEventListener('scroll',()=>$('topbar').classList.toggle('solid',scrollY>30),{passive:true});

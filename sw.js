@@ -1,7 +1,7 @@
 /* Offline support: pages/code always try the network first (so updates show at once),
    pictures, voice and music are kept after first use so they load instantly next time. */
-const V='calm-breath-20261130';
-const CORE=['./','index.html','css/app.css?v=20261130','js/strings.js?v=20261130','js/orb.js?v=20261130','js/app.js?v=20261130',
+const V='calm-breath-20261130b';
+const CORE=['./','index.html','css/app.css?v=20261130b','js/strings.js?v=20261130b','js/orb.js?v=20261130b','js/app.js?v=20261130b',
   'assets/img/logo-white.png','assets/img/scene-dawn.webp','assets/img/scene-day.webp','assets/img/scene-dusk.webp','assets/img/scene-night.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

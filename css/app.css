@@ -404,3 +404,27 @@ h3{font-family:var(--f-display);font-weight:400;font-size:25px;line-height:1.2;m
   section[data-tab]{animation:none}.scene video{display:none}.card .art img{transition:none}
   .eq i,.spin{animation:none}.orb{transition-duration:1s!important}.orb.hold{animation:none}.sw,.sw::after{transition:none}
 }
+
+/* living cover + full-screen aurora */
+.pcovers .lv{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1;background:#030a14}
+.pcovers .lv img,.pcovers .lv video,.pcovers .lv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;aspect-ratio:auto}
+.pcovers .lv video{opacity:0;transition:opacity 1.2s ease}
+.pcovers .lv.on video{opacity:1}
+.pcovers .lv canvas{pointer-events:none}
+.lvzoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(4,14,26,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:600 14.5px/1 var(--f-ui,inherit)}
+.lvzoom svg{width:18px;height:18px}
+.aurora{position:fixed;inset:0;z-index:80;background:#02070f;overflow:hidden;animation:auIn .9s ease}
+@keyframes auIn{from{opacity:0}to{opacity:1}}
+.aurora video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aurora canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.au-ui{position:absolute;inset:0;transition:opacity .8s ease;background:linear-gradient(180deg,rgba(2,7,15,.45),rgba(2,7,15,0) 22%,rgba(2,7,15,0) 70%,rgba(2,7,15,.7))}
+.aurora.bare .au-ui{opacity:0}
+.aurora.bare .au-ui *{pointer-events:none}
+.au-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(4,14,26,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;display:grid;place-items:center}
+.au-x svg{width:24px;height:24px}
+.au-tx{position:absolute;left:22px;right:22px;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:grid;gap:6px}
+.au-tx b{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.1}
+:lang(zh-Hans) .au-tx b{font-family:var(--f-zh);font-weight:600;font-size:28px}
+.au-tx span{font-size:16px;color:var(--ink-2,rgba(255,255,255,.8))}
+.au-tx small{font-size:13.5px;color:var(--ink-3,rgba(255,255,255,.6));margin-top:8px}
+@media (prefers-reduced-motion:reduce){.aurora{animation:none}}

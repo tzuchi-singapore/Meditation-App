@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261130">
+<link rel="stylesheet" href="css/app.css?v=20261130b">
 </head>
 <body>
 
@@ -173,6 +173,17 @@
   </div>
 </div>
 
+
+<!-- full-screen aurora -->
+<div class="aurora" id="aurora" hidden>
+  <video id="auVid" muted loop playsinline preload="none"></video>
+  <canvas id="auStars"></canvas>
+  <div class="au-ui" id="auUi">
+    <button class="au-x" id="auClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="au-tx"><p class="eyebrow" data-i="nowPlaying"></p><b id="auTitle"></b><span id="auSub"></span><small data-i="tapHint"></small></div>
+  </div>
+</div>
+
 <!-- tab bar -->
 <nav class="tabs"><div role="tablist">
   <button role="tab" data-go="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19c-4 0-7-2.5-8-6 2.5-.3 5 .7 6.5 2.5M12 19c4 0 7-2.5 8-6-2.5-.3-5 .7-6.5 2.5M12 19c-2-2-2.8-5.5 0-10 2.8 4.5 2 8 0 10z"/></svg><span data-i="tToday"></span></button>
@@ -230,8 +241,8 @@
   </div>
 </div>
 
-<script src="js/strings.js?v=20261130"></script>
-<script src="js/orb.js?v=20261130"></script>
-<script src="js/app.js?v=20261130"></script>
+<script src="js/strings.js?v=20261130b"></script>
+<script src="js/orb.js?v=20261130b"></script>
+<script src="js/app.js?v=20261130b"></script>
 </body>
 </html>
